@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.unicore.common.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import java.util.List;
@@ -24,5 +25,5 @@ public class SysRole extends BaseEntity {
     private String remarks;
 
     @TableField(exist = false)
-    private List<String> menuIds;
+    private List<Long> menuIds;
 }

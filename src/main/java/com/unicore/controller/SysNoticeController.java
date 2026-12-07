@@ -1,9 +1,10 @@
 package com.unicore.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.hsa.hsaf.core.framework.web.WrapperResponse;
+import com.unicore.common.WrapperResponse;
 import com.unicore.entity.SysNotice;
-import com.unicore.service.SysNoticeService;
+import com.unicore.mapper.SysNoticeMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 public class SysNoticeController {
 
     @Autowired
-    private SysNoticeService noticeService;
+    private SysNoticeMapper noticeMapper;
 
     @GetMapping("/page")
     public WrapperResponse<Page<SysNotice>> page(
@@ -21,26 +22,34 @@ public class SysNoticeController {
             @RequestParam(required = false) String noticeTitle,
             @RequestParam(required = false) String noticeType) {
         Page<SysNotice> page = new Page<>(pageNum, pageSize);
-        return WrapperResponse.success(noticeService.selectPage(page, noticeTitle, noticeType));
+        LambdaQueryWrapper<SysNotice> wrapper = new LambdaQueryWrapper<>();
+        if (noticeTitle != null) {
+            wrapper.like(SysNotice::getNoticeTitle, noticeTitle);
+        }
+        if (noticeType != null) {
+            wrapper.eq(SysNotice::getNoticeType, noticeType);
+        }
+        wrapper.orderByDesc(SysNotice::getCrteTime);
+        return WrapperResponse.success(noticeMapper.selectPage(page, wrapper));
     }
 
     @GetMapping("/{id}")
     public WrapperResponse<SysNotice> getById(@PathVariable Integer id) {
-        return WrapperResponse.success(noticeService.getById(id));
+        return WrapperResponse.success(noticeMapper.selectById(id));
     }
 
     @PostMapping
     public WrapperResponse<Boolean> add(@RequestBody SysNotice notice) {
-        return WrapperResponse.success(noticeService.addNotice(notice));
+        return WrapperResponse.success(noticeMapper.insert(notice) > 0);
     }
 
     @PutMapping
     public WrapperResponse<Boolean> update(@RequestBody SysNotice notice) {
-        return WrapperResponse.success(noticeService.updateNotice(notice));
+        return WrapperResponse.success(noticeMapper.updateById(notice) > 0);
     }
 
     @DeleteMapping("/{id}")
     public WrapperResponse<Boolean> delete(@PathVariable Integer id) {
-        return WrapperResponse.success(noticeService.deleteNotice(id));
+        return WrapperResponse.success(noticeMapper.deleteById(id) > 0);
     }
 }

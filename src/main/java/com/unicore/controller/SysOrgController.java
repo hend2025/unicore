@@ -1,7 +1,6 @@
 package com.unicore.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.hsa.hsaf.core.framework.web.WrapperResponse;
+import com.unicore.common.WrapperResponse;
 import com.unicore.entity.SysOrg;
 import com.unicore.service.SysOrgService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,15 +13,6 @@ public class SysOrgController {
 
     @Autowired
     private SysOrgService orgService;
-
-    @GetMapping("/page")
-    public WrapperResponse<Page<SysOrg>> page(
-            @RequestParam(defaultValue = "1") Integer pageNum,
-            @RequestParam(defaultValue = "10") Integer pageSize,
-            SysOrg org) {
-        Page<SysOrg> page = new Page<>(pageNum, pageSize);
-        return WrapperResponse.success(orgService.selectOrgPage(page, org));
-    }
 
     @GetMapping("/tree")
     public WrapperResponse<List<SysOrg>> tree() {
@@ -51,6 +41,7 @@ public class SysOrgController {
 
     @DeleteMapping("/{id}")
     public WrapperResponse<Boolean> delete(@PathVariable Integer id) {
-        return WrapperResponse.success(orgService.deleteOrg(id));
+        // MyBatis-Plus会自动进行逻辑删除
+        return WrapperResponse.success(orgService.removeById(id));
     }
 }

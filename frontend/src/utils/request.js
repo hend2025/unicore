@@ -1,10 +1,9 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
-import { STORAGE_KEYS, ROUTES } from '@/constants'
 
 const service = axios.create({
-  baseURL: import.meta.env.DEV ? '' : __API_BASE_URL__,
+  baseURL: import.meta.env.DEV ? '' : '/unicore',
   timeout: 30000
 })
 
@@ -13,38 +12,19 @@ let isRedirecting = false
 const redirectToLogin = () => {
   if (isRedirecting) return
   isRedirecting = true
-  localStorage.removeItem(STORAGE_KEYS.TOKEN)
+  localStorage.removeItem('access_token')
   sessionStorage.clear()
-  router.push(ROUTES.LOGIN).finally(() => {
+  router.push('/login').finally(() => {
     isRedirecting = false
   })
 }
 
-// 读取 Cookie 工具函数
-const getCookie = (name) => {
-  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
-  return match ? decodeURIComponent(match[2]) : null
-}
-
 service.interceptors.request.use(
   config => {
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+    const token = localStorage.getItem('access_token')
     if (token) {
       config.headers['Authorization'] = token
     }
-    
-    // 从 Cookie 中获取 Token 并写入 Header
-    const cookieToken = getCookie('Token')
-    if (cookieToken) {
-      config.headers['Token'] = cookieToken
-    }
-    
-    // 从 Cookie 中获取 XSRF-TOKEN 并写入 Header
-    const xsrfToken = getCookie('XSRF-TOKEN')
-    if (xsrfToken) {
-      config.headers['XSRF-TOKEN'] = xsrfToken
-    }
-
     return config
   },
   error => {
@@ -55,17 +35,11 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   response => {
     const res = response.data
-    const code = Number(res.code)
-    if (code !== 0) {
+    if (res.code !== 0) {
       // 401 未登录或会话过期，直接跳转登录页，不提示
-      if (code === 401) {
+      if (res.code === 401) {
         redirectToLogin()
         return Promise.reject(new Error(res.message || '未登录'))
-      }
-      // -4 非白名单，无法获取用户信息，跳转登录页
-      if (code === -4) {
-        redirectToLogin()
-        return Promise.reject(new Error(res.message || '无法获取用户信息'))
       }
       ElMessage.error(res.message || '请求失败')
       return Promise.reject(new Error(res.message || '请求失败'))

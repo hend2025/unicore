@@ -2,7 +2,7 @@ package com.unicore.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.hsa.hsaf.core.framework.web.WrapperResponse;
+import com.unicore.common.WrapperResponse;
 import com.unicore.entity.SysPost;
 import com.unicore.mapper.SysPostMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +23,7 @@ public class SysPostController {
             @RequestParam(required = false) String postName) {
         Page<SysPost> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<SysPost> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysPost::getValiFlag, "1");
         if (postName != null) {
             wrapper.like(SysPost::getPostName, postName);
         }
@@ -33,6 +34,7 @@ public class SysPostController {
     @GetMapping("/list")
     public WrapperResponse<List<SysPost>> list() {
         LambdaQueryWrapper<SysPost> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysPost::getValiFlag, "1");
         wrapper.orderByAsc(SysPost::getOrderNum);
         return WrapperResponse.success(postMapper.selectList(wrapper));
     }

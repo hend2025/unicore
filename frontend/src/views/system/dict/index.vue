@@ -6,7 +6,7 @@
         <div class="query-card">
           <div class="section-title"><i></i>信息查询</div>
           <div class="query-section">
-            <el-form :model="dataQuery" inline class="query-form" label-width="80px" @submit.prevent>
+            <el-form :model="dataQuery" inline class="query-form" label-width="80px">
               <el-form-item label="字典类型">
                 <el-select v-model="dataQuery.dicTypeCode" placeholder="请选择字典类型" clearable>
                   <el-option v-for="item in dictTypeList" :key="item.dicTypeCode" :label="item.dicTypeName" :value="item.dicTypeCode" />
@@ -30,15 +30,15 @@
             <div class="section-title"><i></i>数据字典列表</div>
             <el-button type="primary" @click="handleAddData">新增数据</el-button>
           </div>
-          <el-table :data="dataList" v-loading="dataLoading" border style="width: 100%; flex: 1" height="100%" :cell-style="{ textAlign: 'center' }" :header-cell-style="{ textAlign: 'center' }" :show-overflow-tooltip="true">
+          <el-table :data="dataList" v-loading="dataLoading" border style="width: 100%; flex: 1" height="100%" :cell-style="{ textAlign: 'center' }" :header-cell-style="{ textAlign: 'center' }">
             <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column prop="dicTypeCode" label="字典类型" min-width="120" show-overflow-tooltip />
-            <el-table-column prop="dicName" label="字典标签" min-width="120" show-overflow-tooltip />
-            <el-table-column prop="dicValue" label="字典值" min-width="100" show-overflow-tooltip />
-            <el-table-column prop="orderNum" label="排序" width="80" show-overflow-tooltip />
+            <el-table-column prop="dicTypeCode" label="字典类型" min-width="120" />
+            <el-table-column prop="dicName" label="字典标签" min-width="120" />
+            <el-table-column prop="dicValue" label="字典值" min-width="100" />
+            <el-table-column prop="orderNum" label="排序" width="80" />
             <el-table-column prop="stasFlag" label="状态" width="80">
               <template #default="{ row }">
-                <StatusTag :status="row.stasFlag" />
+                <el-tag :type="row.stasFlag === '1' ? 'success' : 'danger'">{{ row.stasFlag === '1' ? '正常' : '停用' }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="128" align="center">
@@ -60,7 +60,7 @@
         <div class="query-card">
           <div class="section-title"><i></i>信息查询</div>
           <div class="query-section">
-            <el-form :model="typeQuery" inline class="query-form" label-width="80px" @submit.prevent>
+            <el-form :model="typeQuery" inline class="query-form" label-width="80px">
               <el-form-item label="类型名称">
                 <el-input v-model="typeQuery.dicTypeName" placeholder="请输入类型名称" clearable />
               </el-form-item>
@@ -76,13 +76,13 @@
             <div class="section-title"><i></i>字典类型列表</div>
             <el-button type="primary" @click="handleAddType">新增类型</el-button>
           </div>
-          <el-table :data="typeList" v-loading="typeLoading" border style="width: 100%; flex: 1" height="100%" :cell-style="{ textAlign: 'center' }" :header-cell-style="{ textAlign: 'center' }" :show-overflow-tooltip="true">
+          <el-table :data="typeList" v-loading="typeLoading" border style="width: 100%; flex: 1" height="100%" :cell-style="{ textAlign: 'center' }" :header-cell-style="{ textAlign: 'center' }">
             <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column prop="dicTypeCode" label="字典类型" min-width="120" show-overflow-tooltip />
-            <el-table-column prop="dicTypeName" label="字典名称" min-width="120" show-overflow-tooltip />
+            <el-table-column prop="dicTypeCode" label="字典类型" min-width="120" />
+            <el-table-column prop="dicTypeName" label="字典名称" min-width="120" />
             <el-table-column prop="stasFlag" label="状态" width="80">
               <template #default="{ row }">
-                <StatusTag :status="row.stasFlag" />
+                <el-tag :type="row.stasFlag === '1' ? 'success' : 'danger'">{{ row.stasFlag === '1' ? '正常' : '停用' }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="128" align="center">
@@ -101,7 +101,7 @@
     </el-tabs>
 
     <!-- 数据字典对话框 -->
-    <FormDialog v-model:visible="dataDialogVisible" :title="dataDialogTitle" :rules="dataRules" :modelValue="dataForm" :loading="dataSubmitLoading" @submit="handleDataSubmit">
+    <FormDialog v-model:show="dataDialogVisible" :title="dataDialogTitle" :rules="dataRules" :modelValue="dataForm" :loading="dataSubmitLoading" @submit="handleDataSubmit">
       <el-form-item label="字典类型" prop="dicTypeCode">
         <el-select v-model="dataForm.dicTypeCode" placeholder="请选择字典类型" style="width: 100%" @change="handleTypeChange">
           <el-option v-for="item in dictTypeList" :key="item.dicTypeCode" :label="item.dicTypeName" :value="item.dicTypeCode" />
@@ -125,7 +125,7 @@
     </FormDialog>
 
     <!-- 字典类型对话框 -->
-    <FormDialog v-model:visible="typeDialogVisible" :title="typeDialogTitle" :rules="typeRules" :modelValue="typeForm" :loading="typeSubmitLoading" @submit="handleTypeSubmit">
+    <FormDialog v-model:show="typeDialogVisible" :title="typeDialogTitle" :rules="typeRules" :modelValue="typeForm" :loading="typeSubmitLoading" @submit="handleTypeSubmit">
       <el-form-item label="字典类型" prop="dicTypeCode">
         <el-input v-model="typeForm.dicTypeCode" placeholder="请输入字典类型" :disabled="typeDialogTitle === '编辑字典类型'" />
       </el-form-item>
@@ -145,6 +145,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import FormDialog from '@/components/FormDialog.vue'
 import { dictApi } from '@/api/system'
 
 const activeTab = ref('data')

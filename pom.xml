@@ -27,11 +27,19 @@
 
         <hsaf.core.version>1.2.5</hsaf.core.version>
         <hsaf.auth.version>1.1.7</hsaf.auth.version>
+        <hsaf.rpc.version>1.1.0</hsaf.rpc.version>
         <hsaf.cache.version>1.0.0</hsaf.cache.version>
+        <hsaf.idgen.version>1.0.3</hsaf.idgen.version>
+        <hsaf.fsstore.version>1.0.1</hsaf.fsstore.version>
+        <hsa.cep.version>1.2.0</hsa.cep.version>
 
         <hutool.version>5.8.18</hutool.version>
         <fastjson.version>1.2.83</fastjson.version>
         <minio.version>8.3.0</minio.version>
+        <kotlin.version>1.6.21</kotlin.version>
+        <okhttp.version>4.9.3</okhttp.version>
+        <commons-lang3.version>3.3.2</commons-lang3.version>
+        <fastdfs.version>1.27.2</fastdfs.version>
     </properties>
 
     <dependencies>
@@ -53,6 +61,11 @@
             <artifactId>spring-boot-devtools</artifactId>
             <scope>runtime</scope>
             <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
         <dependency>
@@ -78,15 +91,11 @@
         </dependency>
 
         <dependency>
-            <groupId>cn.hsa.hsaf.core</groupId>
-            <artifactId>hsaf-core</artifactId>
-            <version>${hsaf.core.version}</version>
+            <groupId>org.apache.shiro</groupId>
+            <artifactId>shiro-core</artifactId>
+            <version>1.4.0</version>
         </dependency>
-        <dependency>
-            <groupId>cn.hsa.hsaf.adapt</groupId>
-            <artifactId>hsaf-cache-redis</artifactId>
-            <version>${hsaf.cache.version}</version>
-        </dependency>
+
         <dependency>
             <groupId>cn.hsa.hsaf.auth.security</groupId>
             <artifactId>hsaf-auth-security</artifactId>
@@ -101,6 +110,37 @@
                     <artifactId>log4j-to-slf4j</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.hsa.hsaf.core</groupId>
+            <artifactId>hsaf-core</artifactId>
+            <version>${hsaf.core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.hsa.hsaf.adapt</groupId>
+            <artifactId>hsaf-generic-rpc</artifactId>
+            <version>${hsaf.rpc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.hsa.hsaf.adapt</groupId>
+            <artifactId>hsaf-cache-redis</artifactId>
+            <version>${hsaf.cache.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.hsa.hsaf.core</groupId>
+            <artifactId>hsaf-idgenerator</artifactId>
+            <version>${hsaf.idgen.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.hsa.cep.auc</groupId>
+            <artifactId>hsa-cep-auc-api</artifactId>
+            <version>${hsa.cep.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.hsa.hsaf.adapt</groupId>
+            <artifactId>hsaf-generic-fsstore</artifactId>
+            <version>${hsaf.fsstore.version}</version>
         </dependency>
 
         <dependency>
@@ -136,11 +176,21 @@
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
         </dependency>
-
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>${okhttp.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib</artifactId>
-            <version>1.6.21</version>
+            <version>${kotlin.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.tobato</groupId>
+            <artifactId>fastdfs-client</artifactId>
+            <version>${fastdfs.version}</version>
         </dependency>
 
         <dependency>
@@ -159,6 +209,18 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>${commons-lang3.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.3.1</version>
         </dependency>
 
     </dependencies>

@@ -1,9 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { AuthAPI, logout, getInfo, getMenus } from '@/api/auth'
-import { STORAGE_KEYS } from '@/constants'
 
-const { TOKEN: TOKEN_KEY } = STORAGE_KEYS
+const TOKEN_KEY = 'access_token'
 
 function setToken(token) {
   localStorage.setItem(TOKEN_KEY, token)

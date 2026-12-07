@@ -1,43 +1,47 @@
 <template>
   <div class="page-container">
     <!-- 信息查询 -->
-    <PageCard title="信息查询">
-      <SearchForm v-model="queryParams" @search="handleSearch" @reset="handleReset">
-        <el-form-item label="所属系统">
-          <el-select v-model="queryParams.sysId" placeholder="请选择系统" clearable>
-            <el-option v-for="item in systemList" :key="item.sysId" :label="item.sysName" :value="item.sysId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="菜单名称">
-          <el-input v-model="queryParams.menuName" placeholder="请输入菜单名称" clearable />
-        </el-form-item>
-        <el-form-item label="路由名称">
-          <el-input v-model="queryParams.menuUrl" placeholder="请输入路由名称" clearable />
-        </el-form-item>
-      </SearchForm>
-    </PageCard>
+    <div class="query-card">
+      <div class="section-title"><i></i>信息查询</div>
+      <div class="query-section">
+        <el-form :model="queryParams" inline class="query-form" label-width="80px">
+          <el-form-item label="菜单名称">
+            <el-input v-model="queryParams.menuName" placeholder="请输入菜单名称" clearable />
+          </el-form-item>
+          <el-form-item label="状态">
+            <el-select v-model="queryParams.stasFlag" placeholder="请选择状态" clearable>
+              <el-option label="正常" value="1" />
+              <el-option label="停用" value="0" />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button @click="handleReset">重置</el-button>
+            <el-button type="primary" @click="loadData">查询</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+    </div>
 
     <!-- 菜单列表 -->
-    <PageCard title="菜单列表" flex>
-      <template #extra>
-        <el-button type="primary" @click="handleAdd(form)">新增菜单</el-button>
-      </template>
-      <DataTable
-        :data="tableData"
-        :loading="loading"
-        :total="total"
-        v-model:pageNum="queryParams.pageNum"
-        v-model:pageSize="queryParams.pageSize"
-        @page-change="loadData"
-      >
-        <el-table-column prop="menuId" label="菜单ID" width="180" show-overflow-tooltip />
-        <el-table-column prop="menuName" label="菜单名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="menuUrl" label="路由地址" min-width="220" show-overflow-tooltip />
-        <el-table-column label="所属系统" min-width="120" show-overflow-tooltip>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="section-title"><i></i>菜单列表</div>
+        <div>
+          <el-button @click="toggleExpand">{{ isExpand ? '折叠' : '展开' }}</el-button>
+          <el-button type="primary" @click="handleAdd(0)">新增菜单</el-button>
+        </div>
+      </div>
+      <el-table :data="filteredData" v-loading="loading" row-key="menuId" :key="tableKey" :default-expand-all="isExpand" border style="width: 100%; flex: 1" height="100%" :cell-style="{ textAlign: 'center' }" :header-cell-style="{ textAlign: 'center' }">
+        <el-table-column prop="menuName" label="菜单名称" width="200" align="left" />
+        <el-table-column prop="menuIcon" label="图标" width="80">
           <template #default="{ row }">
-            {{ getSystemName(row.sysId) }}
+            <el-icon v-if="row.menuIcon"><component :is="row.menuIcon" /></el-icon>
           </template>
         </el-table-column>
+        <el-table-column prop="orderNum" label="排序" width="80" />
+        <el-table-column prop="menuPerms" label="权限标识" min-width="120" />
+        <el-table-column prop="menuPath" label="路由地址" min-width="120" />
+        <el-table-column prop="menuComp" label="组件路径" min-width="150" />
         <el-table-column prop="menuType" label="类型" width="80">
           <template #default="{ row }">
             <el-tag v-if="row.menuType === '1'">目录</el-tag>
@@ -47,29 +51,21 @@
         </el-table-column>
         <el-table-column prop="stasFlag" label="状态" width="80">
           <template #default="{ row }">
-            <StatusTag :status="row.stasFlag" />
+            <el-tag :type="row.stasFlag === '1' ? 'success' : 'danger'">{{ row.stasFlag === '1' ? '正常' : '停用' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="orderNum" label="排序" width="80" show-overflow-tooltip />
-        <el-table-column label="操作" width="120" align="center">
+        <el-table-column label="操作" width="180" align="center">
           <template #default="{ row }">
-            <el-button type="primary" link @click="handleEdit(row, form)">编辑</el-button>
-            <el-button type="danger" link @click="doDelete(row)">删除</el-button>
+            <el-button type="primary" link @click="handleAdd(row.menuId)">新增</el-button>
+            <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
+            <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </DataTable>
-    </PageCard>
+      </el-table>
+    </div>
 
     <!-- 对话框 -->
-    <FormDialog v-model:visible="dialogVisible" :title="dialogTitle" :rules="rules" :modelValue="form" :loading="submitLoading" width="600px" @submit="doSubmit">
-      <el-form-item label="菜单ID" prop="menuId" v-if="form.menuId">
-        <el-input v-model="form.menuId" disabled />
-      </el-form-item>
-      <el-form-item label="所属系统" prop="sysId">
-        <el-select v-model="form.sysId" placeholder="请选择系统" style="width: 100%">
-          <el-option v-for="item in systemList" :key="item.sysId" :label="item.sysName" :value="item.sysId" />
-        </el-select>
-      </el-form-item>
+    <FormDialog v-model:show="dialogVisible" :title="dialogTitle" :rules="rules" :modelValue="form" :loading="submitLoading" width="600px" @submit="handleSubmit">
       <el-form-item label="上级菜单" prop="parentId">
         <el-tree-select v-model="form.parentId" :data="menuOptions" :props="{ label: 'menuName', value: 'menuId', children: 'children' }" check-strictly placeholder="选择上级菜单" style="width: 100%" />
       </el-form-item>
@@ -86,8 +82,8 @@
       <el-form-item label="菜单图标" prop="menuIcon" v-if="form.menuType !== '3'">
         <el-input v-model="form.menuIcon" placeholder="请输入图标名称" />
       </el-form-item>
-      <el-form-item label="路由地址" prop="menuUrl" v-if="form.menuType !== '3'">
-        <el-input v-model="form.menuUrl" placeholder="请输入路由地址" />
+      <el-form-item label="路由地址" prop="menuPath" v-if="form.menuType !== '3'">
+        <el-input v-model="form.menuPath" placeholder="请输入路由地址" />
       </el-form-item>
       <el-form-item label="组件路径" prop="menuComp" v-if="form.menuType === '2'">
         <el-input v-model="form.menuComp" placeholder="请输入组件路径" />
@@ -109,101 +105,121 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
-import { menuApi, systemApi } from '@/api/system'
-import { useCrud } from '@/hooks/useCrud'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import FormDialog from '@/components/FormDialog.vue'
+import { menuApi } from '@/api/system'
 
-// 下拉数据
-const systemList = ref([])
-const menuTreeData = ref([])
+const loading = ref(false)
+const submitLoading = ref(false)
+const tableData = ref([])
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const isExpand = ref(true)
+const tableKey = ref(0)
 
-// 表单数据
-const form = reactive({ 
-  menuId: null, 
-  parentId: '0', 
-  menuName: '', 
-  menuType: '1', 
-  menuIcon: '', 
-  menuUrl: '', 
-  menuComp: '', 
-  menuPerms: '', 
-  orderNum: 0, 
-  stasFlag: '1', 
-  sysId: '' 
+const queryParams = reactive({ menuName: '', stasFlag: '' })
+const form = reactive({ menuId: null, parentId: 0, menuName: '', menuType: '1', menuIcon: '', menuPath: '', menuComp: '', menuPerms: '', orderNum: 0, stasFlag: '1', sysId: 1 })
+const rules = { menuName: [{ required: true, message: '请输入菜单名称', trigger: 'blur' }] }
+
+const menuOptions = computed(() => [{ menuId: 0, menuName: '主类目', children: tableData.value }])
+
+// 递归过滤树形数据
+const filterTree = (data, menuName, stasFlag) => {
+  return data.filter(item => {
+    const nameMatch = !menuName || item.menuName.includes(menuName)
+    const statusMatch = !stasFlag || item.stasFlag === stasFlag
+    if (item.children && item.children.length) {
+      item.children = filterTree(item.children, menuName, stasFlag)
+      return nameMatch && statusMatch || item.children.length > 0
+    }
+    return nameMatch && statusMatch
+  }).map(item => ({ ...item, children: item.children ? [...item.children] : [] }))
+}
+
+const filteredData = computed(() => {
+  if (!queryParams.menuName && !queryParams.stasFlag) return tableData.value
+  return filterTree(JSON.parse(JSON.stringify(tableData.value)), queryParams.menuName, queryParams.stasFlag)
 })
 
-// 表单校验规则
-const rules = { 
-  menuName: [{ required: true, message: '请输入菜单名称', trigger: 'blur' }],
-  sysId: [{ required: true, message: '请选择所属系统', trigger: 'change' }]
-}
-
-// 菜单树选项
-const menuOptions = computed(() => [{ menuId: '0', menuName: '主类目', children: menuTreeData.value }])
-
-// 根据 sysId 获取系统名称
-const getSystemName = (sysId) => {
-  const system = systemList.value.find(item => item.sysId === sysId)
-  return system ? system.sysName : ''
-}
-
-// 使用 CRUD Hook
-const {
-  loading,
-  submitLoading,
-  tableData,
-  total,
-  dialogVisible,
-  dialogTitle,
-  queryParams,
-  loadData,
-  handleSearch,
-  handleReset,
-  handleAdd,
-  handleEdit,
-  handleSubmit,
-  handleDelete
-} = useCrud(menuApi, {
-  defaultQuery: { menuName: '', menuUrl: '', sysId: '' },
-  defaultForm: { parentId: '0', menuName: '', menuType: '1', menuIcon: '', menuUrl: '', menuComp: '', menuPerms: '', orderNum: 0, stasFlag: '1', sysId: '' },
-  rowKey: 'menuId',
-  title: '菜单',
-  afterSubmit: () => {
-    // 提交后刷新菜单树
-    loadMenuTree()
-  }
-})
-
-// 加载系统列表
-const loadSystemList = async () => {
-  try {
-    const res = await systemApi.list()
-    systemList.value = res.data || []
-  } catch (e) {}
-}
-
-// 加载菜单树
-const loadMenuTree = async () => {
+const loadData = async () => {
+  loading.value = true
   try {
     const res = await menuApi.tree()
-    menuTreeData.value = res.data || []
-  } catch (e) {}
+    tableData.value = res.data
+  } finally {
+    loading.value = false
+  }
 }
 
-// 删除（删除后也刷新菜单树）
-const doDelete = (row) => {
-  handleDelete(row, () => {
-    loadMenuTree()
+const handleReset = () => {
+  queryParams.menuName = ''
+  queryParams.stasFlag = ''
+}
+
+const toggleExpand = () => {
+  isExpand.value = !isExpand.value
+  tableKey.value++
+}
+
+const handleAdd = (parentId) => {
+  Object.assign(form, { menuId: null, parentId, menuName: '', menuType: '1', menuIcon: '', menuPath: '', menuComp: '', menuPerms: '', orderNum: 0, stasFlag: '1', sysId: 1 })
+  dialogTitle.value = '新增菜单'
+  dialogVisible.value = true
+}
+
+const handleEdit = (row) => {
+  Object.assign(form, row)
+  dialogTitle.value = '编辑菜单'
+  dialogVisible.value = true
+}
+
+const handleSubmit = async () => {
+  submitLoading.value = true
+  try {
+    if (form.menuId) {
+      await menuApi.update(form)
+    } else {
+      await menuApi.add(form)
+    }
+    ElMessage.success('操作成功')
+    dialogVisible.value = false
+    loadData()
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+const handleDelete = (row) => {
+  ElMessageBox.confirm('确认删除该菜单?', '提示', { type: 'warning' }).then(async () => {
+    await menuApi.delete(row.menuId)
+    ElMessage.success('删除成功')
+    loadData()
   })
 }
 
-// 表单提交
-const doSubmit = () => {
-  handleSubmit(form)
-}
-
-onMounted(() => {
-  loadSystemList()
-  loadMenuTree()
-})
+onMounted(() => loadData())
 </script>
+
+<style scoped>
+.page-container { display: flex; flex-direction: column; padding: 10px; background: #f5f5f5; height: 100%; box-sizing: border-box; overflow: hidden; }
+.section-title { display: flex; align-items: center; font-size: 16x; color: #333; font-weight: 700; margin-bottom: 8px; }
+.section-title i { width: 4px; height: 18px; background: #0b7ef0ff; margin-right: 8px; border-radius: 2px; }
+.query-card { background: #fff; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #eee; border-radius: 4px; }
+.query-card .section-title { margin-bottom: 8px; }
+.query-section { padding-bottom: 0; }
+.query-form { display: flex; flex-wrap: wrap; align-items: center; }
+.query-form :deep(.el-form-item) { margin-bottom: 8px; margin-right: 20px; flex: 0 0 calc(25% - 20px); }
+.query-form :deep(.el-form-item__label) { padding-right: 8px; color: #000; font-size: 14px; flex-shrink: 0; }
+.query-form :deep(.el-form-item__content) { flex: 1; }
+.query-form :deep(.el-input), .query-form :deep(.el-select) { width: 100%; }
+.table-card { flex: 1; background: #fff; padding: 10px 12px; border: 1px solid #eee; border-radius: 4px; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.table-header { display: flex; align-items: center; justify-content: space-between; }
+.table-header .section-title { margin-bottom: 0; }
+:deep(.el-table) { margin-top: 8px; flex: 1; --el-table-border-color: #e8e8e8; }
+:deep(.el-table__body-wrapper) { overflow: auto; }
+:deep(.el-table th.el-table__cell) { background-color: #f5f5f5; color: #003; font-weight: 700; font-size: 14px; padding: 8px 0; text-align: center; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8; }
+:deep(.el-table td.el-table__cell) { padding: 8px 0; font-size: 14px; color: #000; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8; }
+:deep(.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell) { background-color: #f5faff; }
+:deep(.el-table--border) { border: 1px solid #e8e8e8; }
+</style>

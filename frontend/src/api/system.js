@@ -1,5 +1,13 @@
 import request from '@/utils/request'
-import { encodeBase64 } from '@/utils/crypto'
+
+/**
+ * Base64编码工具函数
+ * @param {string} str - 要编码的字符串
+ * @returns {string} Base64编码后的字符串
+ */
+function encodeBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)))
+}
 
 // 用户管理
 export const userApi = {
@@ -46,7 +54,6 @@ export const roleApi = {
 
 // 菜单管理
 export const menuApi = {
-  page: (params) => request({ url: '/api/sys/menu/page', method: 'get', params }),
   tree: (sysId) => request({ url: '/api/sys/menu/tree', method: 'get', params: { sysId } }),
   list: () => request({ url: '/api/sys/menu/list', method: 'get' }),
   get: (id) => request({ url: `/api/sys/menu/${id}`, method: 'get' }),
@@ -57,7 +64,6 @@ export const menuApi = {
 
 // 机构管理
 export const orgApi = {
-  page: (params) => request({ url: '/api/sys/org/page', method: 'get', params }),
   tree: () => request({ url: '/api/sys/org/tree', method: 'get' }),
   list: (params) => request({ url: '/api/sys/org/list', method: 'get', params }),
   get: (id) => request({ url: `/api/sys/org/${id}`, method: 'get' }),
@@ -95,7 +101,6 @@ export const dictApi = {
 export const configApi = {
   page: (params) => request({ url: '/api/sys/config/page', method: 'get', params }),
   get: (id) => request({ url: `/api/sys/config/${id}`, method: 'get' }),
-  getByKey: (key) => request({ url: `/api/sys/config/key/${key}`, method: 'get' }),
   add: (data) => request({ url: '/api/sys/config', method: 'post', data }),
   update: (data) => request({ url: '/api/sys/config', method: 'put', data }),
   delete: (id) => request({ url: `/api/sys/config/${id}`, method: 'delete' })
@@ -166,6 +171,6 @@ export const apiLogApi = {
   page: (params) => request({ url: '/api/sys/apilog/page', method: 'get', params }),
   get: (id) => request({ url: `/api/sys/apilog/${id}`, method: 'get' }),
   delete: (id) => request({ url: `/api/sys/apilog/${id}`, method: 'delete' }),
-  deleteBatch: (ids) => request({ url: '/api/sys/apilog/batch/delete', method: 'post', data: ids }),
+  deleteBatch: (ids) => request({ url: '/api/sys/apilog/batch', method: 'delete', data: ids }),
   clear: (days) => request({ url: '/api/sys/apilog/clear', method: 'delete', params: { days } })
 }

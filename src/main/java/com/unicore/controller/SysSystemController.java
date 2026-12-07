@@ -1,7 +1,7 @@
 package com.unicore.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.hsa.hsaf.core.framework.web.WrapperResponse;
+import com.unicore.common.WrapperResponse;
 import com.unicore.entity.SysSystem;
 import com.unicore.service.SysSystemService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +31,7 @@ public class SysSystemController {
 
     @GetMapping("/list")
     public WrapperResponse<List<SysSystem>> list() {
-        return WrapperResponse.success(systemService.selectSystemList());
+        return WrapperResponse.success(systemService.list());
     }
 
     @GetMapping("/{id}")
@@ -51,6 +51,7 @@ public class SysSystemController {
 
     @DeleteMapping("/{id}")
     public WrapperResponse<Boolean> delete(@PathVariable Integer id) {
-        return WrapperResponse.success(systemService.deleteSystem(id));
+        // MyBatis-Plus会自动进行逻辑删除
+        return WrapperResponse.success(systemService.removeById(id));
     }
 }

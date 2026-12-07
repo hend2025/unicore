@@ -1,5 +1,13 @@
 import request from '@/utils/request'
-import { encodeBase64 } from '@/utils/crypto'
+
+/**
+ * Base64编码工具函数
+ * @param {string} str - 要编码的字符串
+ * @returns {string} Base64编码后的字符串
+ */
+function encodeBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)))
+}
 
 /**
  * 登录数据
@@ -27,7 +35,8 @@ export const AuthAPI = {
       data: formData,
       headers: {
         'Content-Type': 'multipart/form-data'
-      }
+      },
+      baseURL: import.meta.env.DEV ? '' : '/unicore'
     })
   }
 }
@@ -57,14 +66,7 @@ export function getMenus(sysId) {
 export function changePassword(data) {
   return request({
     url: '/api/auth/password',
-    method: 'post',
+    method: 'put',
     data
-  })
-}
-
-export function getSystems() {
-  return request({
-    url: '/api/auth/systems',
-    method: 'get'
   })
 }

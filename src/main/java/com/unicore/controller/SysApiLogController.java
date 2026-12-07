@@ -2,7 +2,7 @@ package com.unicore.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.hsa.hsaf.core.framework.web.WrapperResponse;
+import com.unicore.common.WrapperResponse;
 import com.unicore.entity.SysApiLog;
 import com.unicore.mapper.SysApiLogMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,7 +48,7 @@ public class SysApiLogController {
         return WrapperResponse.success(apiLogMapper.deleteById(id) > 0);
     }
 
-    @PostMapping("/batch/delete")
+    @DeleteMapping("/batch")
     public WrapperResponse<Boolean> deleteBatch(@RequestBody Long[] ids) {
         int count = 0;
         for (Long id : ids) {

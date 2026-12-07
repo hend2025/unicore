@@ -2,7 +2,7 @@
   <div class="login-container">
     <div class="login-content">
       <div class="left-section">
-        <h1 class="system-title">{{ systemTitle }}</h1>
+        <h1 class="system-title">医保基金综合监管平台</h1>
         <div class="illustration">
           <img src="@/assets/images/bg-icon.png" alt="系统插画" />
         </div>
@@ -19,6 +19,7 @@
             </el-form-item>
             <el-form-item>
               <div class="form-options">
+                <el-checkbox v-model="form.rememberMe">记住密码</el-checkbox>
                 <el-checkbox v-model="form.agreed">
                   我已阅读并同意 <a href="#" class="link">《平台用户协议》</a>
                 </el-checkbox>
@@ -42,17 +43,16 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
-import { configApi } from '@/api/system'
 
 const router = useRouter()
 const userStore = useUserStore()
 const formRef = ref()
 const loading = ref(false)
-const systemTitle = ref('统一门户管理系统')
 
 const form = reactive({
-  username: import.meta.env.DEV ? 'admin' : '',
-  password: import.meta.env.DEV ? '1qaz#EDC' : '',
+  username: '',
+  password: '',
+  rememberMe: false,
   agreed: true
 })
 
@@ -61,21 +61,19 @@ const rules = {
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
 
-// 获取系统标题
-const fetchSystemTitle = async () => {
-  try {
-    const res = await configApi.getByKey('system_title')
-    if (res.data?.configValue) {
-      systemTitle.value = res.data.configValue
-      document.title = res.data.configValue
-    }
-  } catch (e) {
-    // 忽略错误，使用默认标题
-  }
-}
-
+// 从 localStorage 读取记住的账号密码
 onMounted(() => {
-  fetchSystemTitle()
+  const remembered = localStorage.getItem('rememberedUser')
+  if (remembered) {
+    try {
+      const { username, password } = JSON.parse(remembered)
+      form.username = username || ''
+      form.password = password || ''
+      form.rememberMe = true
+    } catch (e) {
+      localStorage.removeItem('rememberedUser')
+    }
+  }
 })
 
 const handleLogin = async () => {
@@ -92,10 +90,19 @@ const handleLogin = async () => {
       captchaKey: '',
       captchaCode: ''
     })
+    // 记住密码
+    if (form.rememberMe) {
+      localStorage.setItem('rememberedUser', JSON.stringify({
+        username: form.username,
+        password: form.password
+      }))
+    } else {
+      localStorage.removeItem('rememberedUser')
+    }
     ElMessage.success('登录成功')
     router.push('/')
   } catch (error) {
-    // 错误已在request拦截器中处理
+    console.error('登录失败:', error)
   } finally {
     loading.value = false
   }
